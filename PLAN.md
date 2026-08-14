@@ -2,7 +2,7 @@
 
 > 版本：v1.0 ｜ 日期：2026-08-13 ｜ 状态：规划完成，待执行
 > 对应技能：academic-paper（plan 模式）、research-paper-writing、academic-pipeline v3.19
-> 仓库：https://github.com/sunflower070203/paper1_cv（本地 remote 尚未配置）
+> 仓库：https://github.com/sunflower070203/paper1_cv（remote 已配置为 origin）
 
 ---
 
@@ -129,7 +129,6 @@ data/NEU/scratches/xxx.jpg
 ## 7. 仓库结构与产出物
 
 ```
-paper1_cv/
 ├── PLAN.md            # 本计划书
 ├── README.md          # 快速开始
 ├── data.py            # CIFAR-10 / NEU 加载与划分
@@ -198,7 +197,7 @@ paper1_cv/
 
 ## 12. 下一步行动
 
-1. 配置 GitHub remote 并首次 push（本地目前无 remote，需用户确认）
+1. GitHub remote 已配置，首次 push 已完成（commit be07fd6）
 2. Colab 冒烟测试：`python train.py --dataset cifar10 --backbone resnet18 --attention none --smoke`
 3. 下载并组织 NEU 数据集
 4. 2026-09 第一周：跑 CIFAR-10 baseline，记录首个数字

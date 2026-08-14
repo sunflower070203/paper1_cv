@@ -10,8 +10,8 @@
 ## 目录结构
 
 ```
-paper1_cv/
 ├── README.md        # 本文件
+├── PLAN.md          # 研究计划书
 ├── requirements.txt
 ├── data.py          # CIFAR-10 / NEU 数据加载
 ├── models.py        # 轻量骨干 + 可插拔注意力（SE/CBAM/improved）
