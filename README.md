@@ -78,6 +78,16 @@ data/NEU/scratches/xxx.jpg
 记录指标：精度、参数量、FLOPs、单张推理耗时（train.py 会把精度/参数量/FLOPs 存到 `runs/<名字>/metrics.json`）。
 注意：`--attention` 目前只在 `resnet18` 上生效，其他骨干用于轻量 baseline 对比。
 
+## 断点续训（防 Colab 断连）
+
+每跑完一个 epoch，`runs/<名字>/last.pt` 会自动更新（含模型、优化器、调度器和 best_acc）。断连重连后，加 `--resume` 就能从断点继续，不用从头训：
+
+```bash
+!python train.py --dataset cifar10 --backbone resnet18 --attention none --epochs 60 --batch-size 128 --out-dir runs/cifar10_resnet18_none_s0 --seed 0 --resume
+```
+
+注意：checkpoint 默认存在 `/content` 里，VM 被回收后同样会丢。要跨会话恢复，把 `--out-dir` 指到 Drive（如 `/content/drive/MyDrive/paper1_cv_runs/...`），或每轮训练结束后把 `runs/` 手动拷到 Drive。
+
 ## 论文写作检查清单（投 PRL 前逐项核对）
 
 - [ ] baseline 复现精度与公开论文一致（审稿人第一件事就是查这个）
