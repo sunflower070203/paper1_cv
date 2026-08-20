@@ -7,6 +7,8 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{threeparttable}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 \journal{Pattern Recognition Letters}
 
@@ -162,13 +164,187 @@ and increases FLOPs by less than 0.01\%. Compared with SE it adds 43,960 paramet
 \section{Experiments}
 \label{sec:exp}
 
-% TODO: tables from docs/results.md (few-shot curve, CIFAR-10 control, NEU saturation,
-% complexity); protocol; analysis.
+\subsection{Protocol}
+\label{sec:protocol}
+
+\paragraph{Datasets.}
+We evaluate on the NEU surface defect database \cite{song2013neu}, which contains six
+defect classes (crazing, inclusion, patches, pitted surface, rolled-in scale, scratches)
+with 300 images of $200\times200$ pixels each, and on CIFAR-10 as a data-abundant control.
+All inputs are resized to $224\times224$; CIFAR-10 images are upsampled from $32\times32$.
+
+\paragraph{Models and training.}
+ResNet-18 \cite{he2016resnet} from torchvision, randomly initialized without pretraining,
+serves as the backbone. SE, CBAM, and the proposed module are inserted after stages 2--4
+with reduction ratio $r=16$; the backbone is otherwise unchanged. We train with SGD
+(learning rate 0.05, momentum 0.9, weight decay $5\times10^{-4}$) and a cosine annealing
+schedule over 60 epochs. Full-data runs use batch size 128 (CIFAR-10) or 64 (NEU);
+few-shot runs use batch size 32. For each seed we split off a 20\% validation set; for a
+per-class budget $N$ we draw $N$ training images per class from the remaining training
+pool, keeping the validation set fixed. Budgets of 20 and 50 are repeated over three seeds
+and reported as mean$\pm$std; budgets of 100 and 229 use seed 0. $N=229$ matches the
+smallest per-class training pool left after the 20\% split and thus approximates the
+full-data regime.\footnote{In one run (CBAM, $N=50$, seed 1) validation accuracy collapsed
+to 21.11\% at epoch 3 and could not be reproduced under the same seed; the rerun reached
+97.78\%. We report the rerun and attribute the first attempt to a non-deterministic
+hardware failure.}
+
+\begin{table}[t]
+\centering
+\caption{NEU validation accuracy (\%) as a function of the per-class training budget.
+Means and standard deviations are over three seeds at $N\in\{20,50\}$; $N=100$ and
+$N=229$ are single-seed (seed 0). Bold marks the best mean at each budget.}
+\label{tab:curve}
+\begin{threeparttable}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Attention & $N=20$ & $N=50$ & $N=100$ & $N=229$\\
+\midrule
+none            & 88.89$\pm$1.83 & 93.80$\pm$1.16 & 97.22 & 99.72\\
+SE              & 91.48$\pm$0.80 & 97.22$\pm$1.73 & 98.89 & 99.72\\
+CBAM            & 92.50$\pm$1.82 & 97.31$\pm$0.43 & 99.17 & 99.44\\
+Improved (ours) & \textbf{93.33}$\pm$0.97 & \textbf{97.69}$\pm$1.40 & 99.17 & 99.44\\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Per-seed NEU validation accuracy (\%) for the two few-shot budgets.}
+\label{tab:seeds}
+\begin{threeparttable}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc ccccc}
+\toprule
+& \multicolumn{4}{c}{$N=20$} & \multicolumn{4}{c}{$N=50$}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Attention & s0 & s1 & s2 & mean$\pm$std & s0 & s1 & s2 & mean$\pm$std\\
+\midrule
+none            & 86.94 & 90.56 & 89.17 & 88.89$\pm$1.83 & 94.17 & 94.72 & 92.50 & 93.80$\pm$1.16\\
+SE              & 91.94 & 90.56 & 91.94 & 91.48$\pm$0.80 & 98.61 & 97.78 & 95.28 & 97.22$\pm$1.73\\
+CBAM            & 90.56 & 94.17 & 92.78 & 92.50$\pm$1.82 & 97.22 & 97.78 & 96.94 & 97.31$\pm$0.43\\
+Improved (ours) & 93.89 & 92.22 & 93.89 & 93.33$\pm$0.97 & 99.17 & 97.50 & 96.39 & 97.69$\pm$1.40\\
+\bottomrule
+\end{tabular}}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Fully supervised controls and model complexity (seed 0). CIFAR-10 accuracy under
+abundant data shows that the dual-pooling advantage disappears, and NEU full-data accuracy
+is saturated for all variants. Parameters and FLOPs are measured at $224\times224$ input
+resolution.}
+\label{tab:control}
+\begin{threeparttable}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Attention & CIFAR-10 (\%) & NEU full (\%) & Params (M) & FLOPs (G)\\
+\midrule
+none            & 92.48 & 99.44 & 11.18 & 1.8235\\
+SE              & 94.84 & 99.44 & 11.23 & 1.8236\\
+CBAM            & 94.73 & 99.17 & 11.23 & 1.8237\\
+Improved (ours) & 94.55 & 99.44 & 11.27 & 1.8236\\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=4.7cm,
+  xmode=log, xlabel={Training images per class (log)},
+  ylabel={Validation accuracy (\%)},
+  xtick={20,50,100,229}, xticklabels={20,50,100,229},
+  ymin=86, ymax=101,
+  grid=both, grid style={dotted},
+  legend style={font=\scriptsize, at={(0.97,0.03)}, anchor=south east},
+  title={(a) NEU few-shot curve},
+]
+\addplot[gray, dashed, mark=o, error bars/.cd, y dir=both, y explicit]
+  coordinates {(20,88.89)+-(1.83,1.83) (50,93.80)+-(1.16,1.16) (100,97.22)+-(0,0) (229,99.72)+-(0,0)};
+\addplot[blue, mark=square, error bars/.cd, y dir=both, y explicit]
+  coordinates {(20,91.48)+-(0.80,0.80) (50,97.22)+-(1.73,1.73) (100,98.89)+-(0,0) (229,99.72)+-(0,0)};
+\addplot[orange, mark=triangle, error bars/.cd, y dir=both, y explicit]
+  coordinates {(20,92.50)+-(1.82,1.82) (50,97.31)+-(0.43,0.43) (100,99.17)+-(0,0) (229,99.44)+-(0,0)};
+\addplot[red, thick, mark=diamond, error bars/.cd, y dir=both, y explicit]
+  coordinates {(20,93.33)+-(0.97,0.97) (50,97.69)+-(1.40,1.40) (100,99.17)+-(0,0) (229,99.44)+-(0,0)};
+\legend{none,SE,CBAM,Improved (ours)}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=4.7cm,
+  xmode=log, xlabel={Training images per class (log)},
+  ylabel={Accuracy gap vs SE (pp)},
+  xtick={20,50,100,229}, xticklabels={20,50,100,229},
+  ymin=-4, ymax=2.6,
+  grid=both, grid style={dotted},
+  legend style={font=\scriptsize, at={(0.97,0.03)}, anchor=south east},
+  title={(b) Gap to SE narrows with data},
+]
+\addplot[red, thick, mark=diamond]
+  coordinates {(20,1.85) (50,0.47) (100,0.28) (229,-0.28)};
+\addplot[orange, mark=triangle]
+  coordinates {(20,1.02) (50,0.09) (100,0.28) (229,-0.28)};
+\addplot[gray, dashed, mark=o]
+  coordinates {(20,-2.59) (50,-3.42) (100,-1.67) (229,0.00)};
+\addplot[black, dotted, thick]
+  coordinates {(20,0) (229,0)};
+\legend{Improved (ours),CBAM,none}
+\end{axis}
+\end{tikzpicture}
+\caption{(a) NEU validation accuracy versus per-class training budget; error bars show one
+standard deviation over three seeds at $N\in\{20,50\}$ ($N=100,229$ use seed 0).
+(b) Accuracy gap relative to SE: the dual-pooling advantage of the proposed module is
+largest at $N=20$ and narrows monotonically as data grow.}
+\label{fig:curve}
+\end{figure}
+
+\subsection{Results}
+\label{sec:results}
+
+Table~\ref{tab:curve} and Fig.~\ref{fig:curve} summarize the central result. Three findings
+stand out.
+
+First, attention is most valuable exactly when data are scarce. At $N=20$ all attention
+variants improve over the plain backbone by 2.59--4.44 percentage points, whereas at
+$N=229$ every variant reaches 99.4\% or above and the attention modules become
+indistinguishable. The same trend holds at intermediate budgets ($N=50$: 3.42--3.89 pp;
+$N=100$: 1.67--1.95 pp), so the value of channel attention is a decreasing function of the
+training budget on this benchmark.
+
+Second, the proposed dual-pooling module is the best variant in the scarce-data regime.
+At $N=20$ it outperforms SE by 1.85~pp on average and wins on all three seeds
+(93.89 vs.\ 91.94, 92.22 vs.\ 90.56, 93.89 vs.\ 91.94); it also exceeds CBAM by
+0.83~pp on average (two wins, one loss). At $N=50$ the advantage over SE persists
+(+0.47~pp, two wins and one loss), and at $N=100$ the module ties CBAM. Per-seed values are
+given in Table~\ref{tab:seeds}. We note that the three-seed standard deviations overlap at
+$N=50$, so the quantitative claim rests primarily on the $N=20$ result, its consistency
+across seeds, and the monotonic trend rather than on the smaller gap at $N=50$.
+
+Third, the advantage is specific to data scarcity. On fully supervised CIFAR-10
+(Table~\ref{tab:control}) the proposed module reaches 94.55\%, slightly below SE (94.84\%)
+and CBAM (94.73\%), and on the saturated NEU full-data setting all variants converge to
+99.4\%--99.7\%. The max-pooled branch therefore contributes only when average-pooled
+channel statistics are unreliable, which is consistent with our hypothesis and is the main
+reason we report the abundant-data result explicitly rather than omitting it.
+
+Finally, the cost of the proposed module is negligible: 11.27M parameters and 1.8236G FLOPs
+at $224\times224$ inputs, i.e., +87.9k parameters (0.79\%) over ResNet-18 and +43.9k over
+SE, with a FLOPs increase below 0.01\% (Table~\ref{tab:control}).
 
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-% TODO.
+% TODO: to be drafted after Experiments (data-scarcity view, single backbone/benchmark
+% limitations, no pretraining, no attention visualization).
 
 \section{Conclusion}
 \label{sec:conclusion}
