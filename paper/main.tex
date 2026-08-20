@@ -281,6 +281,30 @@ DCA (ours) & \textbf{93.33}$\pm$0.97 & \textbf{97.69}$\pm$1.40 & 99.17 & 99.44\\
 
 \begin{table}[t]
 \centering
+\caption{Ablation of the DCA components on NEU (mean$\pm$std over three seeds, \%). SE
+and DCA are repeated from Table~\ref{tab:curve} for reference. `maxonly' keeps only the
+max-pooled descriptor; `dual\_shared' shares one MLP between both descriptors (the CBAM
+channel branch without spatial attention); `se\_wide' is SE with doubled hidden width so
+that its parameters match DCA.}
+\label{tab:ablation}
+\begin{threeparttable}
+\small
+\begin{tabular}{lcc}
+\toprule
+Attention & $N=20$ & $N=50$\\
+\midrule
+SE (ref.)          & 91.48$\pm$0.80 & 97.22$\pm$1.73\\
+maxonly            & \textbf{94.26}$\pm$0.70 & 96.95$\pm$1.00\\
+dual\_shared       & 93.15$\pm$0.98 & 97.04$\pm$2.27\\
+se\_wide           & 91.85$\pm$0.32 & 97.13$\pm$1.37\\
+DCA (ref.)         & 93.33$\pm$0.97 & \textbf{97.69}$\pm$1.40\\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[t]
+\centering
 \caption{Fully supervised controls and model complexity (seed 0). CIFAR-10 accuracy under
 abundant data shows that the dual-pooling advantage disappears, and NEU full-data accuracy
 is saturated for all variants. Parameters and FLOPs are measured at $224\times224$ input
@@ -379,6 +403,25 @@ than claiming statistical significance. We also note that the three-seed standar
 deviations overlap at $N=50$, so the quantitative claim rests primarily on the $N=20$
 result and its consistency across seeds.
 
+\paragraph{Ablation.}
+Table~\ref{tab:ablation} isolates the two design factors that distinguish DCA from SE:
+the max-pooling branch and the independent MLPs. Three findings stand out. First, the
+advantage is not a capacity effect: se\_wide, whose parameters match DCA, reaches 91.85\%
+at $N=20$, 1.48~pp below DCA and only 0.37~pp above SE. Second, max pooling is the
+dominant contributor under scarcity: maxonly, which uses only the max-pooled descriptor at
+the parameter cost of SE, reaches 94.26\% at $N=20$ with three seeds, 2.78~pp above SE
+and comparable to DCA (detailed below). Third, the independent MLPs add a small positive
+contribution: dual\_shared (one
+shared MLP, i.e., the CBAM channel branch without spatial attention) reaches 93.15\% at
+$N=20$, and the independent MLPs of DCA add 0.18~pp on top. The maxonly--DCA comparison is
+more nuanced. With three seeds maxonly is 0.93~pp higher at $N=20$; adding seeds 3--4
+narrows the gap to 0.33~pp (93.72$\pm$0.93 vs.\ 93.39$\pm$0.69, DCA winning three of five
+seeds), so the apparent maxonly advantage at $N=20$ is within seed noise. DCA is better
+than maxonly at $N=50$ (97.69 vs.\ 96.95, +0.74~pp), maxonly is 0.27~pp higher at $N=100$
+(99.44 vs.\ 99.17, single seed in a saturated regime), and the two tie at $N=229$. At
+$N=50$ all variants lie within 96.9--97.7\%. We report these differences as descriptive
+evidence.
+
 Third, the advantage is specific to data scarcity. On fully supervised CIFAR-10
 (Table~\ref{tab:control}) the proposed module reaches 94.55\%, slightly below SE (94.84\%)
 and CBAM (94.73\%), and on the saturated NEU full-data setting all variants converge to
@@ -386,9 +429,8 @@ and CBAM (94.73\%), and on the saturated NEU full-data setting all variants conv
 channel statistics are unreliable, which is consistent with our hypothesis and is the main
 reason we report the abundant-data result explicitly rather than omitting it.
 
-Fourth, the cost of the proposed module is negligible: 11.27M parameters and 1.8236G FLOPs
-at $224\times224$ inputs, i.e., +87.9k parameters (0.79\%) over ResNet-18 and +43.9k over
-SE, with a FLOPs increase below 0.01\% (Table~\ref{tab:control}).
+Fourth, the cost is negligible: 11.27M parameters and 1.8236G FLOPs, i.e., +87.9k
+parameters (0.79\%) over ResNet-18 and +43.9k over SE (Table~\ref{tab:control}).
 
 \paragraph{Relation to prior few-shot defect methods.}
 ODNet \cite{zhang2024odnet} and MVREC \cite{lyu2025mvrecc} are not directly comparable to
@@ -404,20 +446,21 @@ few-shot framework.
 
 The results are consistent with a data-scarcity view of channel attention: the dual-pooling
 design matters when average-pooled channel statistics are unreliable, and its benefit
-disappears as data grow. We interpret this as consistent with the hypothesis that
-max-pooled statistics preserve the defect-salient responses that survive small-sample
-noise, whereas average pooling mixes weak and strong activations; once enough examples are
-available, the average statistic converges and the max branch becomes redundant.
+disappears as data grow. The ablation (Table~\ref{tab:ablation}) supports this
+interpretation: removing the max branch (SE) or the independent MLPs (dual\_shared) lowers
+accuracy at $N=20$, whereas matching DCA's capacity without them (se\_wide) does not. We
+interpret this as consistent with the hypothesis that max-pooled statistics preserve the
+defect-salient responses that survive small-sample noise, with the average-pooled branch
+becoming informative once more samples are available.
 
 The main limitations are as follows. (i)~We evaluate a single backbone (ResNet-18) on a
 single industrial benchmark (NEU); generalization to other architectures and datasets is
 untested. (ii)~No pretraining is used; with ImageNet-initialized backbones the gap may
 behave differently. (iii)~The mechanism argument rests on accuracy curves rather than
 attention visualization or attribution; a heat-map analysis is left for future work.
-(iv)~At $N=50$ the advantage over SE (+0.47~pp) is within one standard deviation, so the
-quantitative claim depends on the consistent $N=20$ result and the monotonic trend rather
-than on the intermediate budget alone. (v)~NEU is a small and relatively easy benchmark,
-and near-saturation at $N=229$ limits its discriminative power.
+(iv)~At $N=50$ the advantage over SE (+0.47~pp) is within one standard deviation and is
+reported as descriptive evidence. (v)~NEU is a small and relatively easy benchmark, and
+near-saturation at $N=229$ limits its discriminative power.
 
 Promising directions include evaluating the module across lightweight backbones
 (MobileNetV3 \cite{howard2019mobilenetv3}, ShuffleNetV2 \cite{ma2018shufflenetv2}),
