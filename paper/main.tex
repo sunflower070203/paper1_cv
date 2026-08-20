@@ -18,7 +18,7 @@
 
 \begin{frontmatter}
 
-\title{Dual-Pooling Channel Attention for Few-Shot Industrial Surface Defect Classification}
+\title{Dual-Pooling Channel Attention for Data-Scarce Industrial Surface Defect Classification}
 
 \author[seu]{Author Name}
 \affiliation[seu]{organization={School of Information Science and Engineering, Southeast University},
@@ -37,9 +37,9 @@ on average across three seeds and is comparable to or better than CBAM; at 50 im
 class the advantage persists; as the budget approaches the full training set all methods
 converge to roughly 99.4\% accuracy. On CIFAR-10 with abundant data the module performs
 comparably to the baselines, confirming that its benefit is specific to scarce-data
-settings. These results suggest that max-pooled statistics carry complementary signal when
-average statistics are unreliable, and that attention mechanisms should be evaluated under
-data-scarce conditions.
+settings. These results are consistent with the hypothesis that max-pooled statistics carry
+complementary signal when average statistics are unreliable, and they suggest that
+attention mechanisms should be evaluated under data-scarce conditions.
 \end{abstract}
 
 \begin{keyword}
@@ -75,10 +75,10 @@ images per class are available has, to our knowledge, not been systematically st
 We argue that the data-scarcity regime is precisely where attention design choices matter
 most. With few samples, class-level channel statistics estimated by average pooling are
 noisy, whereas max-pooled statistics preserve the strongest, most defect-specific responses;
-a module that keeps both statistics may therefore be more robust. To test this hypothesis we
-propose a dual-pooling channel attention (DCA) module in which average- and max-pooled
-descriptors are processed by two independent MLPs before being combined, and we evaluate it
-under controlled data budgets.
+we therefore hypothesize that a module keeping both statistics is more robust to
+small-sample noise. To test this hypothesis we propose a dual-pooling channel attention
+(DCA) module in which average- and max-pooled descriptors are processed by two independent
+MLPs before being combined, and we evaluate it under controlled data budgets.
 
 Our contributions are as follows. (i)~We propose a lightweight dual-pooling channel
 attention module (87.9k additional parameters relative to ResNet-18, of which 43.9k more
@@ -88,8 +88,8 @@ database under per-class training budgets of 20, 50, 100 and 229 images, repeati
 and 50-image settings over three seeds. (iii)~We find that the proposed module outperforms
 SE by 1.85 percentage points on average at 20 images per class and wins on all three seeds,
 that this advantage monotonically shrinks as the data budget grows, and that on fully
-supervised CIFAR-10 the module is comparable to SE (94.55\% vs.\ 94.84\%), confirming that
-the benefit is specific to scarce-data settings.
+supervised CIFAR-10 the module is comparable to SE (94.55\% vs.\ 94.84\%), consistent with
+the benefit being specific to scarce-data settings.
 
 \section{Related Work}
 \label{sec:related}
@@ -118,12 +118,15 @@ attention modules across data budgets.
 
 \subsection{Few-shot image classification}
 Classic few-shot methods, such as Prototypical Networks \cite{snell2017protonet}, assume an
-episodic meta-learning setting in which support and query classes are disjoint. Our setting
-is different: we train a standard classifier from scratch with a small number of labeled
-examples per class, which is closer to the deployment reality of industrial inspection and
-to the scarce-data regime that attention mechanisms must survive. The question we ask is
-therefore not how to best design a few-shot learner, but whether the attention modules used
-in standard classifiers retain their benefits when data are scarce.
+episodic meta-learning setting in which support and query classes are disjoint. Channel
+attention has also been explored within this setting: task-oriented channel attention (TCA)
+learns task-conditioned channel weights from the support set to highlight discriminative
+fine-grained details \cite{lee2024tca}. Our setting is different: we train a standard
+classifier from scratch with a small number of labeled examples per class, which is closer
+to the deployment reality of industrial inspection and to the scarce-data regime that
+attention mechanisms must survive. The question we ask is therefore not how to best design
+a few-shot learner, but whether the attention modules used in standard classifiers retain
+their benefits when data are scarce.
 
 \section{Method}
 \label{sec:method}
@@ -199,7 +202,9 @@ and used to rescale $\mathbf{X}$.}
 
 Relative to the ResNet-18 baseline, the proposed module adds 87,920 parameters (0.79\%)
 and increases FLOPs by less than 0.01\%. Compared with SE it adds 43,960 parameters
-(0.39\%); compared with CBAM it is lighter because no spatial branch is used.
+(0.39\%); compared with CBAM it adds 43,862 parameters because the two independent MLPs
+outweigh the omitted spatial branch, while its FLOPs are slightly lower (1.8236~G vs.\
+1.8237~G).
 
 \section{Experiments}
 \label{sec:exp}
@@ -232,15 +237,23 @@ ResNet-18 \cite{he2016resnet} from torchvision, randomly initialized without pre
 serves as the backbone. SE, CBAM, and the proposed module are inserted after stages 2--4
 with reduction ratio $r=16$; the backbone is otherwise unchanged. We train with SGD
 (learning rate 0.05, momentum 0.9, weight decay $5\times10^{-4}$) and a cosine annealing
-schedule over 60 epochs. Full-data runs use batch size 128 (CIFAR-10) or 64 (NEU);
-few-shot runs use batch size 32. For each seed we split off a 20\% validation set; for a
-per-class budget $N$ we draw $N$ training images per class from the remaining training
-pool, keeping the validation set fixed. Budgets of 20 and 50 are repeated over three seeds
-and reported as mean$\pm$std; budgets of 100 and 229 use seed 0. $N=229$ matches the
-smallest per-class training pool left after the 20\% split and thus approximates the
-full-data regime.\footnote{In one run (CBAM, $N=50$, seed 1) validation accuracy collapsed
-to 21.11\% at epoch 3 and could not be reproduced under the same seed; the rerun reached
-97.78\%. We report the rerun and flag the anomaly for full transparency.}
+schedule over 60 epochs; training inputs are augmented with random resized cropping
+(scale 0.8--1.0) and horizontal flipping, and validation uses resize plus center crop.
+Full-data runs use batch size 128 (CIFAR-10) or 64 (NEU); few-shot runs use batch size 32.
+For each seed we split off a 20\% validation set by an unstratified random permutation,
+so per-class validation counts vary by a few images; for a per-class budget $N$ we draw
+$N$ training images per class from the remaining training pool, keeping the validation
+set fixed. The checkpoint with the highest validation accuracy is selected for each run.
+Budgets of 20 and 50 are repeated over three seeds and reported as mean$\pm$std; budgets
+of 100 and 229 use seed 0. $N=229$ equals the smallest per-class training pool left after
+the unstratified 20\% split (229--250 images per class) and thus approximates the
+full-data regime. FLOPs are measured at $224\times224$ resolution with thop, and reported
+parameter counts include the classification head. Experiments ran on free cloud GPU
+notebooks (Google Colab, Kaggle, and ModelScope); cuDNN kernels are non-deterministic, so
+reruns under an identical seed can differ slightly.\footnote{In one run (CBAM, $N=50$,
+seed 1) validation accuracy collapsed to 21.11\% at epoch 3 and could not be reproduced
+under the same seed; the rerun reached 97.78\%. We report the rerun and flag the anomaly
+for full transparency.}
 
 \begin{table}[t]
 \centering
@@ -260,28 +273,6 @@ CBAM            & 92.50$\pm$1.82 & 97.31$\pm$0.43 & 99.17 & 99.44\\
 DCA (ours) & \textbf{93.33}$\pm$0.97 & \textbf{97.69}$\pm$1.40 & 99.17 & 99.44\\
 \bottomrule
 \end{tabular}
-\end{threeparttable}
-\end{table}
-
-\begin{table}[t]
-\centering
-\caption{Per-seed NEU validation accuracy (\%) for the two few-shot budgets.}
-\label{tab:seeds}
-\begin{threeparttable}
-\footnotesize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccc ccccc}
-\toprule
-& \multicolumn{4}{c}{$N=20$} & \multicolumn{4}{c}{$N=50$}\\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-Attention & s0 & s1 & s2 & mean$\pm$std & s0 & s1 & s2 & mean$\pm$std\\
-\midrule
-none            & 86.94 & 90.56 & 89.17 & 88.89$\pm$1.83 & 94.17 & 94.72 & 92.50 & 93.80$\pm$1.16\\
-SE              & 91.94 & 90.56 & 91.94 & 91.48$\pm$0.80 & 98.61 & 97.78 & 95.28 & 97.22$\pm$1.73\\
-CBAM            & 90.56 & 94.17 & 92.78 & 92.50$\pm$1.82 & 97.22 & 97.78 & 96.94 & 97.31$\pm$0.43\\
-DCA (ours) & 93.89 & 92.22 & 93.89 & 93.33$\pm$0.97 & 99.17 & 97.50 & 96.39 & 97.69$\pm$1.40\\
-\bottomrule
-\end{tabular}}
 \end{threeparttable}
 \end{table}
 
@@ -377,10 +368,13 @@ Second, the proposed dual-pooling module is the best variant in the scarce-data 
 At $N=20$ it outperforms SE by 1.85~pp on average and wins on all three seeds
 (93.89 vs.\ 91.94, 92.22 vs.\ 90.56, 93.89 vs.\ 91.94); it also exceeds CBAM by
 0.83~pp on average (two wins, one loss). At $N=50$ the advantage over SE persists
-(+0.47~pp, two wins and one loss), and at $N=100$ the module ties CBAM. Per-seed values are
-given in Table~\ref{tab:seeds}. We note that the three-seed standard deviations overlap at
-$N=50$, so the quantitative claim rests primarily on the $N=20$ result, its consistency
-across seeds, and the monotonic trend rather than on the smaller gap at $N=50$.
+(+0.47~pp, two wins and one loss), and at $N=100$ the module ties CBAM. Full per-seed
+values are available in the code repository. With only three seeds, the smallest one-sided
+$p$-value a permutation test can produce is $1/8$; we therefore report these differences
+as descriptive evidence---effect sizes, wins across seeds, and the monotonic trend---rather
+than claiming statistical significance. We also note that the three-seed standard
+deviations overlap at $N=50$, so the quantitative claim rests primarily on the $N=20$
+result and its consistency across seeds.
 
 Third, the advantage is specific to data scarcity. On fully supervised CIFAR-10
 (Table~\ref{tab:control}) the proposed module reaches 94.55\%, slightly below SE (94.84\%)
@@ -393,15 +387,24 @@ Fourth, the cost of the proposed module is negligible: 11.27M parameters and 1.8
 at $224\times224$ inputs, i.e., +87.9k parameters (0.79\%) over ResNet-18 and +43.9k over
 SE, with a FLOPs increase below 0.01\% (Table~\ref{tab:control}).
 
+\paragraph{Relation to prior few-shot defect methods.}
+ODNet \cite{zhang2024odnet} and MVREC \cite{lyu2025mvrecc} are not directly comparable to
+our results: ODNet reports on the FSC-20 benchmark under an episodic few-shot protocol, and
+MVREC builds on pretrained AlphaCLIP features with a training-free classifier and
+reconstructs the MVTec-AD dataset. Neither protocol matches our per-class budget setting on
+NEU, so we deliberately omit accuracy comparisons against them. Our contribution is a
+controlled study of standard attention modules across data budgets rather than a new
+few-shot framework.
+
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-The results support a data-scarcity view of channel attention: the dual-pooling design
-matters when average-pooled channel statistics are unreliable, and its benefit disappears
-as data grow. We interpret this as evidence that max-pooled statistics preserve the
-defect-salient responses that survive small-sample noise, whereas average pooling mixes
-weak and strong activations; once enough examples are available, the average statistic
-converges and the max branch becomes redundant.
+The results are consistent with a data-scarcity view of channel attention: the dual-pooling
+design matters when average-pooled channel statistics are unreliable, and its benefit
+disappears as data grow. We interpret this as consistent with the hypothesis that
+max-pooled statistics preserve the defect-salient responses that survive small-sample
+noise, whereas average pooling mixes weak and strong activations; once enough examples are
+available, the average statistic converges and the max branch becomes redundant.
 
 The main limitations are as follows. (i)~We evaluate a single backbone (ResNet-18) on a
 single industrial benchmark (NEU); generalization to other architectures and datasets is
@@ -427,13 +430,17 @@ database under per-class budgets of 20--229 images. At 20 images per class the m
 outperforms SE by 1.85~pp on average and wins on all three seeds, remains competitive
 with CBAM, and adds only 0.39\% parameters over SE; the advantage narrows monotonically
 as the budget grows and disappears on fully supervised CIFAR-10. The negligible cost and
-the consistent trend make the module a practical choice for few-shot industrial defect
+the consistent trend make the module a practical choice for data-scarce industrial defect
 classification, and the results argue that attention mechanisms should be evaluated under
 data-scarce conditions.
 
 \section*{Data availability}
-Code and data organization scripts are publicly available; the NEU database is a public
-benchmark and CIFAR-10 is available from torchvision.
+Code, model definitions, and figure-generation scripts are available at
+\url{https://github.com/sunflower070203/paper1_cv}. The NEU database is a public benchmark
+\cite{song2013neu}; we use the mirror hosted at
+github.com/SprAJR/NEU-DET-Steel-Surface-Defect-Detection (zip SHA-256
+02D5CECC...E91; the full hash and provenance record are in the repository). CIFAR-10 is
+available from torchvision.
 
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal
