@@ -111,5 +111,9 @@
    逐 seed 明细表、CIFAR-10+复杂度对照表、Fig 1 数据量-优势曲线（pgfplots
    内联，因 Overleaf 文件上传被扩展安全策略拦截，改为 LaTeX 原生绘图；
    matplotlib 版保留在 paper/figs/ 供 README/PPT 使用）；编译 0 错误）
-4. Phase 3 Discussion & Conclusion + AI disclosure
-5. Phase 6 模拟审稿（academic-paper-reviewer）→ 修改 → 投稿 PRL
+4. ~~图表增强~~（已完成：Fig 2 双池化注意力模块 TikZ 结构图；Fig 3 NEU
+   真实样本图——真实未修改原图、每类 2 张、确定性选择，来源与 zip SHA-256
+   记录在 paper/make_montage.py，拒绝数据伪造；拼图经 GitHub push +
+   Overleaf "From external URL" 导入）
+5. Phase 3 Discussion & Conclusion + AI disclosure
+6. Phase 6 模拟审稿（academic-paper-reviewer）→ 修改 → 投稿 PRL
