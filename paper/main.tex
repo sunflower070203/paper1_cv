@@ -76,9 +76,9 @@ We argue that the data-scarcity regime is precisely where attention design choic
 most. With few samples, class-level channel statistics estimated by average pooling are
 noisy, whereas max-pooled statistics preserve the strongest, most defect-specific responses;
 a module that keeps both statistics may therefore be more robust. To test this hypothesis we
-propose a dual-pooling channel attention module in which average- and max-pooled descriptors
-are processed by two independent MLPs before being combined, and we evaluate it under
-controlled data budgets.
+propose a dual-pooling channel attention (DCA) module in which average- and max-pooled
+descriptors are processed by two independent MLPs before being combined, and we evaluate it
+under controlled data budgets.
 
 Our contributions are as follows. (i)~We propose a lightweight dual-pooling channel
 attention module (87.9k additional parameters relative to ResNet-18, of which 43.9k more
@@ -135,7 +135,7 @@ We insert an attention module after the outputs of stages 2--4 of a ResNet-18 ba
 with channel widths 128, 256, and 512 respectively. The attention module rescales channel
 responses before they enter the following stage; no other change is made to the backbone.
 
-\subsection{Dual-pooling channel attention}
+\subsection{Dual-pooling channel attention (DCA)}
 \label{sec:dualpool}
 
 Given an intermediate feature map $X \in \mathbb{R}^{C\times H\times W}$, the module computes
@@ -240,8 +240,7 @@ and reported as mean$\pm$std; budgets of 100 and 229 use seed 0. $N=229$ matches
 smallest per-class training pool left after the 20\% split and thus approximates the
 full-data regime.\footnote{In one run (CBAM, $N=50$, seed 1) validation accuracy collapsed
 to 21.11\% at epoch 3 and could not be reproduced under the same seed; the rerun reached
-97.78\%. We report the rerun and attribute the first attempt to a non-deterministic
-hardware failure.}
+97.78\%. We report the rerun and flag the anomaly for full transparency.}
 
 \begin{table}[t]
 \centering
@@ -258,7 +257,7 @@ Attention & $N=20$ & $N=50$ & $N=100$ & $N=229$\\
 none            & 88.89$\pm$1.83 & 93.80$\pm$1.16 & 97.22 & 99.72\\
 SE              & 91.48$\pm$0.80 & 97.22$\pm$1.73 & 98.89 & 99.72\\
 CBAM            & 92.50$\pm$1.82 & 97.31$\pm$0.43 & 99.17 & 99.44\\
-Improved (ours) & \textbf{93.33}$\pm$0.97 & \textbf{97.69}$\pm$1.40 & 99.17 & 99.44\\
+DCA (ours) & \textbf{93.33}$\pm$0.97 & \textbf{97.69}$\pm$1.40 & 99.17 & 99.44\\
 \bottomrule
 \end{tabular}
 \end{threeparttable}
@@ -280,7 +279,7 @@ Attention & s0 & s1 & s2 & mean$\pm$std & s0 & s1 & s2 & mean$\pm$std\\
 none            & 86.94 & 90.56 & 89.17 & 88.89$\pm$1.83 & 94.17 & 94.72 & 92.50 & 93.80$\pm$1.16\\
 SE              & 91.94 & 90.56 & 91.94 & 91.48$\pm$0.80 & 98.61 & 97.78 & 95.28 & 97.22$\pm$1.73\\
 CBAM            & 90.56 & 94.17 & 92.78 & 92.50$\pm$1.82 & 97.22 & 97.78 & 96.94 & 97.31$\pm$0.43\\
-Improved (ours) & 93.89 & 92.22 & 93.89 & 93.33$\pm$0.97 & 99.17 & 97.50 & 96.39 & 97.69$\pm$1.40\\
+DCA (ours) & 93.89 & 92.22 & 93.89 & 93.33$\pm$0.97 & 99.17 & 97.50 & 96.39 & 97.69$\pm$1.40\\
 \bottomrule
 \end{tabular}}
 \end{threeparttable}
@@ -302,7 +301,7 @@ Attention & CIFAR-10 (\%) & NEU full (\%) & Params (M) & FLOPs (G)\\
 none            & 92.48 & 99.44 & 11.18 & 1.8235\\
 SE              & 94.84 & 99.44 & 11.23 & 1.8236\\
 CBAM            & 94.73 & 99.17 & 11.23 & 1.8237\\
-Improved (ours) & 94.55 & 99.44 & 11.27 & 1.8236\\
+DCA (ours) & 94.55 & 99.44 & 11.27 & 1.8236\\
 \bottomrule
 \end{tabular}
 \end{threeparttable}
@@ -329,7 +328,7 @@ Improved (ours) & 94.55 & 99.44 & 11.27 & 1.8236\\
   coordinates {(20,92.50)+-(1.82,1.82) (50,97.31)+-(0.43,0.43) (100,99.17)+-(0,0) (229,99.44)+-(0,0)};
 \addplot[red, thick, mark=diamond, error bars/.cd, y dir=both, y explicit]
   coordinates {(20,93.33)+-(0.97,0.97) (50,97.69)+-(1.40,1.40) (100,99.17)+-(0,0) (229,99.44)+-(0,0)};
-\legend{none,SE,CBAM,Improved (ours)}
+\legend{none,SE,CBAM,DCA (ours)}
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
@@ -351,7 +350,7 @@ Improved (ours) & 94.55 & 99.44 & 11.27 & 1.8236\\
   coordinates {(20,-2.59) (50,-3.42) (100,-1.67) (229,0.00)};
 \addplot[black, dotted, thick]
   coordinates {(20,0) (229,0)};
-\legend{Improved (ours),CBAM,none}
+\legend{DCA (ours),CBAM,none}
 \end{axis}
 \end{tikzpicture}
 \caption{(a) NEU validation accuracy versus per-class training budget; error bars show one
@@ -364,7 +363,7 @@ largest at $N=20$ and narrows monotonically as data grow.}
 \subsection{Results}
 \label{sec:results}
 
-Table~\ref{tab:curve} and Fig.~\ref{fig:curve} summarize the central result. Three findings
+Table~\ref{tab:curve} and Fig.~\ref{fig:curve} summarize the central result. Four findings
 stand out.
 
 First, attention is most valuable exactly when data are scarce. At $N=20$ all attention
@@ -390,7 +389,7 @@ and CBAM (94.73\%), and on the saturated NEU full-data setting all variants conv
 channel statistics are unreliable, which is consistent with our hypothesis and is the main
 reason we report the abundant-data result explicitly rather than omitting it.
 
-Finally, the cost of the proposed module is negligible: 11.27M parameters and 1.8236G FLOPs
+Fourth, the cost of the proposed module is negligible: 11.27M parameters and 1.8236G FLOPs
 at $224\times224$ inputs, i.e., +87.9k parameters (0.79\%) over ResNet-18 and +43.9k over
 SE, with a FLOPs increase below 0.01\% (Table~\ref{tab:control}).
 

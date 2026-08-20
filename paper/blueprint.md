@@ -121,3 +121,18 @@
 6. Phase 4 全文通读 + 篇幅控制（当前 preprint 12pt 约 10 页，含 4 表
    3 图；PRL 双栏终稿需压缩，排版阶段处理）
 7. Phase 6 模拟审稿（academic-paper-reviewer）→ 修改 → 投稿 PRL
+
+## 审稿进度（2026-08-20 更新）
+
+- ~~Phase 4 篇幅审计~~（已完成：elsarticle 3p 双栏实测 **7 页、0 错误**，
+  正好卡 PRL 7 页上限；preprint 12pt 工作稿 11 页。结论：修订若新增
+  消融表/统计，必超页 → S1 篇幅压缩从"排版阶段"提前为本次修订必做项；
+  同时修正命名 Improved→DCA、异常脚注措辞、findings 计数）
+- ~~Phase 6 Round 1 模拟审稿~~（已完成，5 视角全流程：结论 **Major
+  Revision**；3 项 blocking：机制归因混淆（缺 SE-IND/max-only 消融）、
+  统计证据薄弱（3 seeds 无 CI）、可复现性/协议准确性（N=229 句与代码
+  矛盾、增强/环境未写）；完整审稿包见 paper/reviews/（07 个文件：
+  5 视角报告 + 主编决策 + 配置卡；父代首版报告归档于
+  paper/reviews/archive/round1_panel_parent_v1.md）
+- 下一步：用户对 R1/R2 路径做 triage（消融+加种子 vs 改写措辞）→
+  实施修订 → re-review → 投稿格式准备
