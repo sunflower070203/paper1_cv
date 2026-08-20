@@ -115,5 +115,9 @@
    真实样本图——真实未修改原图、每类 2 张、确定性选择，来源与 zip SHA-256
    记录在 paper/make_montage.py，拒绝数据伪造；拼图经 GitHub push +
    Overleaf "From external URL" 导入）
-5. Phase 3 Discussion & Conclusion + AI disclosure
-6. Phase 6 模拟审稿（academic-paper-reviewer）→ 修改 → 投稿 PRL
+5. ~~Phase 3 Discussion & Conclusion + AI disclosure~~（已完成：数据稀缺
+   解释、5 条局限、未来方向、Conclusion、CRediT/Funding 占位、Elsevier
+   AI 使用披露；编译 0 错误）
+6. Phase 4 全文通读 + 篇幅控制（当前 preprint 12pt 约 10 页，含 4 表
+   3 图；PRL 双栏终稿需压缩，排版阶段处理）
+7. Phase 6 模拟审稿（academic-paper-reviewer）→ 修改 → 投稿 PRL

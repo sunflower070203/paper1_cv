@@ -4,6 +4,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{hyperref}
+\graphicspath{{figs/}}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{threeparttable}
@@ -214,8 +215,8 @@ All inputs are resized to $224\times224$; CIFAR-10 images are upsampled from $32
 
 \begin{figure}[t]
 \centering
-\IfFileExists{figs/fig2_neu_samples.pdf}{%
-  \includegraphics[width=0.92\textwidth]{figs/fig2_neu_samples.pdf}%
+\IfFileExists{fig2_neu_samples.pdf}{%
+  \includegraphics[width=0.92\textwidth]{fig2_neu_samples.pdf}%
 }{%
   \textbf{[Figure fig2\_neu\_samples.pdf will be inserted here; see the
   figure-generation script and data source in the code release.]}%
@@ -396,13 +397,40 @@ SE, with a FLOPs increase below 0.01\% (Table~\ref{tab:control}).
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-% TODO: to be drafted after Experiments (data-scarcity view, single backbone/benchmark
-% limitations, no pretraining, no attention visualization).
+The results support a data-scarcity view of channel attention: the dual-pooling design
+matters when average-pooled channel statistics are unreliable, and its benefit disappears
+as data grow. We interpret this as evidence that max-pooled statistics preserve the
+defect-salient responses that survive small-sample noise, whereas average pooling mixes
+weak and strong activations; once enough examples are available, the average statistic
+converges and the max branch becomes redundant.
+
+The main limitations are as follows. (i)~We evaluate a single backbone (ResNet-18) on a
+single industrial benchmark (NEU); generalization to other architectures and datasets is
+untested. (ii)~No pretraining is used; with ImageNet-initialized backbones the gap may
+behave differently. (iii)~The mechanism argument rests on accuracy curves rather than
+attention visualization or attribution; a heat-map analysis is left for future work.
+(iv)~At $N=50$ the advantage over SE (+0.47~pp) is within one standard deviation, so the
+quantitative claim depends on the consistent $N=20$ result and the monotonic trend rather
+than on the intermediate budget alone. (v)~NEU is a small and relatively easy benchmark,
+and near-saturation at $N=229$ limits its discriminative power.
+
+Promising directions include evaluating the module across lightweight backbones
+(MobileNetV3 \cite{howard2019mobilenetv3}, ShuffleNetV2 \cite{ma2018shufflenetv2}),
+additional industrial datasets, pretrained backbones, and attention visualization.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-% TODO.
+Channel attention mechanisms were designed and evaluated under data-abundant conditions,
+yet industrial deployment is often data-scarce. We proposed a dual-pooling channel
+attention module with two independent MLPs and studied it on the NEU surface defect
+database under per-class budgets of 20--229 images. At 20 images per class the module
+outperforms SE by 1.85~pp on average and wins on all three seeds, remains competitive
+with CBAM, and adds only 0.39\% parameters over SE; the advantage narrows monotonically
+as the budget grows and disappears on fully supervised CIFAR-10. The negligible cost and
+the consistent trend make the module a practical choice for few-shot industrial defect
+classification, and the results argue that attention mechanisms should be evaluated under
+data-scarce conditions.
 
 \section*{Data availability}
 Code and data organization scripts are publicly available; the NEU database is a public
@@ -411,6 +439,18 @@ benchmark and CIFAR-10 is available from torchvision.
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal
 relationships that could have appeared to influence the work reported in this paper.
+
+\section*{CRediT authorship contribution statement}
+% To be completed once authorship is finalized.
+
+\section*{Funding}
+% To be completed with SRTP funding details, if applicable.
+
+\section*{Use of AI tools}
+During the preparation of this work the authors used AI-assisted tools for literature
+search, code assistance, drafting, and language polishing. After using these tools, the
+authors reviewed and edited the content as needed and take full responsibility for the
+content of the publication.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
