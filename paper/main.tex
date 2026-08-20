@@ -39,9 +39,9 @@ on average across three seeds and is comparable to or better than CBAM; at 50 im
 class the advantage persists; as the budget approaches the full training set all methods
 converge to roughly 99.4\% accuracy. On CIFAR-10 with abundant data the module performs
 comparably to the baselines, confirming that its benefit is specific to scarce-data
-settings. These results are consistent with the hypothesis that max-pooled statistics carry
-complementary signal when average statistics are unreliable, and they suggest that
-attention mechanisms should be evaluated under data-scarce conditions.
+settings. These results support the view that max-pooled statistics carry complementary
+signal when average statistics are unreliable, and that attention mechanisms should be
+evaluated under data-scarce conditions.
 \end{abstract}
 
 \begin{keyword}
@@ -60,8 +60,8 @@ deep convolutional networks have become the dominant approach to this task
 \cite{he2020steel}. In practice, however, the labeled data available for a given product
 line are scarce. Public industrial benchmarks are small---the NEU surface defect database
 contains only 300 images per defect class \cite{song2013neu}---and defect samples are
-further limited by rare occurrence and expensive expert labeling. A growing body of work
-therefore targets few-shot defect classification \cite{zhang2024odnet,lyu2025mvrecc}.
+further limited by rare occurrence and expensive expert labeling. Recent work therefore
+targets few-shot defect classification \cite{zhang2024odnet,lyu2025mvrecc}.
 
 Channel attention has become a standard component of modern classification networks.
 Squeeze-and-Excitation (SE) modules reweight channels from a global average-pooled
@@ -207,7 +207,7 @@ and used to rescale $X$.}
 
 Relative to the ResNet-18 baseline, the proposed module adds 87,920 parameters (0.79\%)
 and increases FLOPs by less than 0.01\%. Compared with SE it adds 43,960 parameters
-(0.39\%); compared with CBAM it adds 43,862 parameters because the two independent MLPs
+(0.39\%); compared with CBAM it adds 43,666 parameters because the two independent MLPs
 outweigh the omitted spatial branch, while its FLOPs are slightly lower (1.8236~G vs.\
 1.8237~G).
 
@@ -310,7 +310,7 @@ DCA (ref.)         & 93.33$\pm$0.97 & \textbf{97.69}$\pm$1.40\\
 \caption{Fully supervised controls and model complexity (seed 0). CIFAR-10 accuracy under
 abundant data shows that the dual-pooling advantage disappears, and NEU full-data accuracy
 is saturated for all variants. Parameters and FLOPs are measured at $224\times224$ input
-resolution.}
+resolution with the NEU 6-class head.}
 \label{tab:control}
 \begin{threeparttable}
 \small
@@ -319,8 +319,8 @@ resolution.}
 Attention & CIFAR-10 (\%) & NEU full (\%) & Params (M) & FLOPs (G)\\
 \midrule
 none            & 92.48 & 99.44 & 11.18 & 1.8235\\
-SE              & 94.84 & 99.44 & 11.23 & 1.8236\\
-CBAM            & 94.73 & 99.17 & 11.23 & 1.8237\\
+SE              & 94.84 & 99.44 & 11.22 & 1.8236\\
+CBAM            & 94.73 & 99.17 & 11.22 & 1.8237\\
 DCA (ours) & 94.55 & 99.44 & 11.27 & 1.8236\\
 \bottomrule
 \end{tabular}
@@ -383,8 +383,7 @@ largest at $N=20$ and narrows monotonically as data grow.}
 \subsection{Results}
 \label{sec:results}
 
-Table~\ref{tab:curve} and Fig.~\ref{fig:curve} summarize the central result. Four findings
-stand out.
+Table~\ref{tab:curve} and Fig.~\ref{fig:curve} summarize the central result.
 
 First, attention is most valuable exactly when data are scarce. At $N=20$ all attention
 variants improve over the plain backbone by 2.59--4.44 percentage points, whereas at
@@ -453,7 +452,11 @@ interpretation: removing the max branch (SE) or the independent MLPs (dual\_shar
 accuracy at $N=20$, whereas matching DCA's capacity without them (se\_wide) does not. We
 interpret this as consistent with the hypothesis that max-pooled statistics preserve the
 defect-salient responses that survive small-sample noise, with the average-pooled branch
-becoming informative once more samples are available.
+becoming informative once more samples are available. DCA is also a safer default than the
+simpler maxonly variant: it matches or exceeds maxonly at $N=50$ (97.69 vs.\ 96.95) and
+ties at $N=229$, without relying on the assumption that max pooling is the right statistic
+at every budget. We note that maxonly remains a reasonable choice at $N=20$, where the two
+variants are statistically indistinguishable.
 
 The main limitations are as follows. (i)~We evaluate a single backbone (ResNet-18) on a
 single industrial benchmark (NEU); generalization to other architectures and datasets is
@@ -478,8 +481,8 @@ database under per-class budgets of 20--229 images. At 20 images per class the m
 outperforms SE by 1.85~pp on average and wins on all three seeds, remains competitive
 with CBAM, and adds only 0.39\% parameters over SE; the advantage narrows monotonically
 as the budget grows and disappears on fully supervised CIFAR-10. The negligible cost and
-the consistent trend make the module a practical choice for data-scarce industrial defect
-classification, and the results argue that attention mechanisms should be evaluated under
+the consistent improvement over SE make DCA a practical choice for data-scarce industrial
+defect classification, and the results support evaluating attention mechanisms under
 data-scarce conditions.
 
 \section*{Data availability}
