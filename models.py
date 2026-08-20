@@ -141,6 +141,7 @@ ATTENTIONS = {
     "se": SEAttn,
     "cbam": CBAMAttn,
     "improved": ImprovedAttn,
+    "dca": ImprovedAttn,
     "maxonly": MaxOnlyAttn,
     "dual_shared": SharedDualAttn,
     "se_wide": SEWideAttn,

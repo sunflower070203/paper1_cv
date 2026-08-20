@@ -23,7 +23,7 @@ def parse_args():
     p.add_argument("--backbone", choices=["resnet18", "mobilenet_v3_small", "shufflenet_v2_x1_0"], default="resnet18")
     p.add_argument(
         "--attention",
-        choices=["none", "se", "cbam", "improved", "maxonly", "dual_shared", "se_wide"],
+        choices=["none", "se", "cbam", "improved", "dca", "maxonly", "dual_shared", "se_wide"],
         default="none",
     )
     p.add_argument("--img-size", type=int, default=224)
