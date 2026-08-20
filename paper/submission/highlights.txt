@@ -1,0 +1,5 @@
+Dual-pooling channel attention (DCA) helps when data are scarce.
+At 20 images/class on NEU, DCA beats SE by 1.85 pp across 3 seeds.
+The DCA advantage over SE narrows monotonically as data grow.
+DCA matches SE and CBAM when training data are abundant.
+Channel attention should be evaluated under data-scarce regimes.
