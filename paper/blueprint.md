@@ -103,8 +103,11 @@
 
 ## 下一步
 
-1. 用户确认 Phase 0 配置与章节蓝图；
-2. Phase 1 文献调研（deep-research 或手动补引用，禁止编造）；
-3. Phase 4 全文草稿（elsarticle）；
-4. Phase 6 模拟审稿 → 修改；
-5. 投稿前 format + disclosure。
+1. ~~用户确认 Phase 0 配置与章节蓝图~~（已确认，2026-08-20）
+2. ~~Phase 1 文献调研~~（已完成：paper/references.bib，11 条引用全部经
+   出版方页面/dblp/arXiv 交叉验证，无编造；Introduction + Related Work
+   已写入 main.tex 并同步 Overleaf，编译 0 错误，6 页）
+3. Phase 2 实验章节（Experiments 表格从 docs/results.md 转 LaTeX；
+   含 NEU 小样本曲线表、CIFAR-10 对照表、复杂度表、Fig 数据量-优势曲线）
+4. Phase 3 Discussion & Conclusion + AI disclosure
+5. Phase 6 模拟审稿（academic-paper-reviewer）→ 修改 → 投稿 PRL

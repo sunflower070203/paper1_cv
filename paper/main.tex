@@ -2,6 +2,8 @@
 
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{threeparttable}
@@ -46,14 +48,78 @@ NEU surface defect database \sep data scarcity
 \section{Introduction}
 \label{sec:intro}
 
-% TODO: CARS moves - industrial inspection need, attention mechanisms, data scarcity gap,
-% contributions (to be drafted after literature research; do not invent citations).
+Industrial surface inspection is a key step in steel quality control: defects such as
+scratches, inclusions and rolled-in scale must be caught before products leave the line, and
+deep convolutional networks have become the dominant approach to this task
+\cite{he2020steel}. In practice, however, the labeled data available for a given product
+line are scarce. Public industrial benchmarks are small---the NEU surface defect database
+contains only 300 images per defect class \cite{song2013neu}---and defect samples are
+further limited by rare occurrence and expensive expert labeling. A growing body of work
+therefore targets few-shot defect classification \cite{zhang2024odnet,lyu2025mvrecc}.
+
+Channel attention has become a standard component of modern classification networks.
+Squeeze-and-Excitation (SE) modules reweight channels from a global average-pooled
+descriptor \cite{hu2018senet}; the Convolutional Block Attention Module (CBAM) adds a
+spatial branch and shares one MLP between the average- and max-pooled channel descriptors
+\cite{woo2018cbam}; lightweight backbones such as MobileNetV3 and ShuffleNetV2 incorporate
+attention-like operations \cite{howard2019mobilenetv3,ma2018shufflenetv2}. These designs
+and their evaluations share a common assumption: training data are abundant. On ImageNet or
+CIFAR-10, average-pooled channel statistics are reliable because many examples average out
+instance-level noise. Whether the same designs behave identically when only tens of labeled
+images per class are available has, to our knowledge, not been systematically studied.
+
+We argue that the data-scarcity regime is precisely where attention design choices matter
+most. With few samples, class-level channel statistics estimated by average pooling are
+noisy, whereas max-pooled statistics preserve the strongest, most defect-specific responses;
+a module that keeps both statistics may therefore be more robust. To test this hypothesis we
+propose a dual-pooling channel attention module in which average- and max-pooled descriptors
+are processed by two independent MLPs before being combined, and we evaluate it under
+controlled data budgets.
+
+Our contributions are as follows. (i)~We propose a lightweight dual-pooling channel
+attention module (87.9k additional parameters relative to ResNet-18, of which 43.9k more
+than SE, with a negligible FLOPs increase) and insert it after stages 2--4 of a ResNet-18
+backbone. (ii)~We conduct a systematic evaluation of channel attention modules on the NEU
+database under per-class training budgets of 20, 50, 100 and 229 images, repeating the 20-
+and 50-image settings over three seeds. (iii)~We find that the proposed module outperforms
+SE by 1.85 percentage points on average at 20 images per class and wins on all three seeds,
+that this advantage monotonically shrinks as the data budget grows, and that on fully
+supervised CIFAR-10 the module is comparable to SE (94.55\% vs.\ 94.84\%), confirming that
+the benefit is specific to scarce-data settings.
 
 \section{Related Work}
 \label{sec:related}
 
-% TODO: three storylines - lightweight networks and channel attention (SE/CBAM),
-% industrial surface defect classification (NEU), few-shot / data-scarce image classification.
+\subsection{Channel attention and lightweight networks}
+SE \cite{hu2018senet} squeezes each channel with global average pooling and uses two fully
+connected layers with a reduction ratio to produce channel weights. CBAM
+\cite{woo2018cbam} extends SE with a spatial attention branch and pools both average and
+maximum activations, but shares one MLP between the two channel descriptors. ECA-Net
+\cite{wang2020eca} replaces the MLP with a 1-D convolution to avoid the side effects of
+channel reduction. These modules are widely embedded in lightweight backbones, e.g.,
+MobileNetV3 \cite{howard2019mobilenetv3} and ShuffleNetV2 \cite{ma2018shufflenetv2}. All of
+these works evaluate on large-scale, data-abundant benchmarks; none analyzes how attention
+behaves when only a few training samples per class are available.
+
+\subsection{Industrial surface defect classification}
+The NEU database \cite{song2013neu} is the standard public benchmark for hot-rolled steel
+strip defects, with six classes of 300 images each. Deep approaches have saturated this
+benchmark: an end-to-end detector that fuses multiple hierarchical features reports
+near-perfect results \cite{he2020steel}. Recent work has moved toward few-shot and
+real-time settings: ODNet uses orthogonal decomposition for few-shot strip steel defect
+classification \cite{zhang2024odnet}, and MVREC proposes a general few-shot defect
+classification framework with multi-view region-context features \cite{lyu2025mvrecc}.
+These works introduce new frameworks; none systematically studies the behavior of standard
+attention modules across data budgets.
+
+\subsection{Few-shot image classification}
+Classic few-shot methods, such as Prototypical Networks \cite{snell2017protonet}, assume an
+episodic meta-learning setting in which support and query classes are disjoint. Our setting
+is different: we train a standard classifier from scratch with a small number of labeled
+examples per class, which is closer to the deployment reality of industrial inspection and
+to the scarce-data regime that attention mechanisms must survive. The question we ask is
+therefore not how to best design a few-shot learner, but whether the attention modules used
+in standard classifiers retain their benefits when data are scarce.
 
 \section{Method}
 \label{sec:method}
