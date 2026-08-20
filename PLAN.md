@@ -8,9 +8,9 @@
 
 ## 1. 研究问题与论文论点
 
-**研究问题（一句话）**：能否用"轻量骨干 + 阶段级轻量注意力"的组合，在保持分类精度的前提下显著降低图像分类模型的参数量与计算量，并在工业缺陷（小样本、灰度、纹理）场景下保持泛化？
+**研究问题（一句话）**：在工业缺陷分类的样本稀缺场景下，双池化（avg+max）通道注意力能否比 SE/CBAM 更有效地提升泛化精度，且该优势如何随训练数据量变化？
 
-**论文论点**：在轻量骨干的阶段输出之后插入双池化通道注意力，可以以可忽略的参数量代价，同时在通用数据集（CIFAR-10）和工业缺陷数据集（NEU）上提升分类精度或保持精度并降低复杂度。
+**论文论点**：在骨干阶段输出后插入双池化通道注意力，在样本稀缺的工业缺陷分类（NEU 每类 20-50 张）下显著优于 SE（N=20 均值 +1.85pp，3 seeds 全胜）且不弱于 CBAM；随训练数据增加优势单调收窄，数据充足时各方法收敛。CIFAR-10 全量作为"数据充足时增益消失"的对照。实验数字见 docs/results.md。
 
 **反方论点与应对（论证压力测试）**：
 
@@ -85,12 +85,16 @@ data/NEU/scratches/xxx.jpg
 
 | 骨干 | 注意力 | CIFAR-10 | NEU |
 |---|---|---|---|
-| resnet18 | none | ✓ | ✓ |
-| resnet18 | se | ✓ | ✓ |
-| resnet18 | cbam | ✓ | ✓ |
-| resnet18 | improved | ✓ | ✓ |
-| mobilenet_v3_small | none | ✓ | ✓ |
-| shufflenet_v2_x1_0 | none | ✓ | ✓ |
+| resnet18 | none | 92.48% | 99.44%（饱和） |
+| resnet18 | se | 94.84% | 99.44%（饱和） |
+| resnet18 | cbam | 94.73% | 99.17%（饱和） |
+| resnet18 | improved | 94.55% | 99.44%（饱和） |
+| resnet18 | none/se/cbam/improved | — | 小样本 N=20/50/100/229（见 docs/results.md） |
+| mobilenet_v3_small | none | 待跑 | 待跑 |
+| shufflenet_v2_x1_0 | none | 待跑 | 待跑 |
+
+> 主实验已从"全量刷精度"转向"小样本泛化"：NEU 全量饱和无区分度，小样本曲线显示 improved
+> 在样本稀缺时优于 SE/CBAM。完整数字见 docs/results.md。
 
 ### 5.4 指标与实验协议
 
@@ -105,8 +109,8 @@ data/NEU/scratches/xxx.jpg
 
 ### 标题候选
 
-- Lightweight Dual-Pooling Channel Attention for Efficient Image Classification
-- Dual-Pool Channel Attention: A Lightweight Module for General and Industrial Image Classification
+- Dual-Pooling Channel Attention for Few-Shot Industrial Surface Defect Classification
+- Data Scarcity Reveals Attention: Dual-Pooling Channel Attention for Industrial Defect Classification
 
 ### 各章计划
 
