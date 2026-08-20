@@ -1,4 +1,4 @@
-# 实验结果汇总（paper1_cv）
+# 实验结果汇总（dca-defect-classification）
 
 > 更新：2026-08-20 ｜ 状态：CIFAR-10/NEU 主实验与小样本曲线已完成，待写论文
 > 所有数字来自实际训练日志（train.py 输出），原始日志存于各运行环境与本地 `E:\Paper\`。

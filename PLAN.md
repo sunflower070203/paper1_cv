@@ -1,8 +1,8 @@
-# paper1_cv 论文计划书
+# dca-defect-classification 论文计划书
 
 > 版本：v1.0 ｜ 日期：2026-08-13 ｜ 状态：规划完成，待执行
 > 对应技能：academic-paper（plan 模式）、research-paper-writing、academic-pipeline v3.19
-> 仓库：https://github.com/sunflower070203/paper1_cv（remote 已配置为 origin）
+> 仓库：https://github.com/sunflower070203/dca-defect-classification（remote 已配置为 origin）
 
 ---
 

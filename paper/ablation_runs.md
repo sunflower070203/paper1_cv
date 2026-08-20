@@ -20,8 +20,8 @@
 
 ```bash
 cd /kaggle/working
-git clone https://github.com/sunflower070203/paper1_cv.git
-cd paper1_cv
+git clone https://github.com/sunflower070203/dca-defect-classification.git
+cd dca-defect-classification
 ```
 
 （若目录已存在：`git pull origin main`）

@@ -1,4 +1,4 @@
-# Paper Blueprint v2 — paper1_cv
+# Paper Blueprint v2 — dca-defect-classification
 
 > 依据 academic-paper 技能（plan 模式）生成 ｜ 2026-08-20
 > 前置材料：PLAN.md、docs/results.md、models.py / train.py / data.py

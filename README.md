@@ -20,7 +20,7 @@
 
 ## Colab 快速开始
 
-1. 把 `paper1_cv/` 上传到 Colab（或推到 GitHub 后 `git clone`）。
+1. 把 `dca-defect-classification/` 上传到 Colab（或推到 GitHub 后 `git clone`）。
 2. 装依赖：
 
 ```bash
@@ -86,7 +86,7 @@ data/NEU/scratches/xxx.jpg
 !python train.py --dataset cifar10 --backbone resnet18 --attention none --epochs 60 --batch-size 128 --out-dir runs/cifar10_resnet18_none_s0 --seed 0 --resume
 ```
 
-注意：checkpoint 默认存在 `/content` 里，VM 被回收后同样会丢。要跨会话恢复，把 `--out-dir` 指到 Drive（如 `/content/drive/MyDrive/paper1_cv_runs/...`），或每轮训练结束后把 `runs/` 手动拷到 Drive。
+注意：checkpoint 默认存在 `/content` 里，VM 被回收后同样会丢。要跨会话恢复，把 `--out-dir` 指到 Drive（如 `/content/drive/MyDrive/dca_defect_runs/...`），或每轮训练结束后把 `runs/` 手动拷到 Drive。
 
 ## 论文写作检查清单（投 PRL 前逐项核对）
 
