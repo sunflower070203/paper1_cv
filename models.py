@@ -77,7 +77,74 @@ class ImprovedAttn(nn.Module):
         return x * w
 
 
-ATTENTIONS = {"se": SEAttn, "cbam": CBAMAttn, "improved": ImprovedAttn}
+class MaxOnlyAttn(nn.Module):
+    """Max-pooling-only channel attention（消融：隔离 max 分支本身的作用）。"""
+
+    def __init__(self, channels, reduction=16):
+        super().__init__()
+        hidden = max(channels // reduction, 8)
+        self.fc = nn.Sequential(
+            nn.Linear(channels, hidden),
+            nn.ReLU(inplace=True),
+            nn.Linear(hidden, channels),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        b, c, _, _ = x.shape
+        w = self.fc(x.amax(dim=(2, 3))).view(b, c, 1, 1)
+        return x * w
+
+
+class SharedDualAttn(nn.Module):
+    """双池化 + 共享 MLP（CBAM 的通道分支，去掉空间注意力）：
+    消融——隔离"独立 MLP"与"双池化"哪个贡献了增益。"""
+
+    def __init__(self, channels, reduction=16):
+        super().__init__()
+        hidden = max(channels // reduction, 8)
+        self.mlp = nn.Sequential(
+            nn.Linear(channels, hidden),
+            nn.ReLU(inplace=True),
+            nn.Linear(hidden, channels),
+        )
+
+    def forward(self, x):
+        b, c, _, _ = x.shape
+        avg_w = self.mlp(x.mean(dim=(2, 3)))
+        max_w = self.mlp(x.amax(dim=(2, 3)))
+        w = torch.sigmoid(avg_w + max_w).view(b, c, 1, 1)
+        return x * w
+
+
+class SEWideAttn(nn.Module):
+    """SE 但 hidden 宽度加倍（reduction=8），参数量匹配 DCA（~87k）：
+    消融——隔离"增益是否只是容量效应"。"""
+
+    def __init__(self, channels, reduction=8):
+        super().__init__()
+        hidden = max(channels // reduction, 8)
+        self.fc = nn.Sequential(
+            nn.Linear(channels, hidden),
+            nn.ReLU(inplace=True),
+            nn.Linear(hidden, channels),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        b, c, _, _ = x.shape
+        w = self.fc(x.mean(dim=(2, 3))).view(b, c, 1, 1)
+        return x * w
+
+
+ATTENTIONS = {
+    "se": SEAttn,
+    "cbam": CBAMAttn,
+    "improved": ImprovedAttn,
+    "maxonly": MaxOnlyAttn,
+    "dual_shared": SharedDualAttn,
+    "se_wide": SEWideAttn,
+}
 
 
 class AttnResNet18(nn.Module):
@@ -115,7 +182,9 @@ class AttnResNet18(nn.Module):
 def get_backbone(name, num_classes, attention="none", reduction=16):
     """按名字构建模型。attention 目前只在 resnet18 上生效。"""
     if name == "resnet18" and attention in ATTENTIONS:
-        return AttnResNet18(num_classes, attention, reduction)
+        # se_wide 用 reduction=8 使参数量匹配 DCA（r=16 双 MLP ≈ 87.9k）
+        eff_reduction = 8 if attention == "se_wide" else reduction
+        return AttnResNet18(num_classes, attention, eff_reduction)
     if attention in ATTENTIONS:
         raise ValueError(f"--attention 目前只在 backbone=resnet18 上生效，当前 backbone={name}")
 
