@@ -1,0 +1,123 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{threeparttable}
+
+\journal{Pattern Recognition Letters}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Dual-Pooling Channel Attention for Few-Shot Industrial Surface Defect Classification}
+
+\author[seu]{Author Name}
+\affiliation[seu]{organization={School of Information Science and Engineering, Southeast University},
+  city={Nanjing}, country={China}}
+
+\begin{abstract}
+Channel attention modules such as SENet and CBAM improve image classification accuracy,
+but their designs and evaluations implicitly assume abundant training data. In industrial
+surface defect classification, however, labeled samples are often scarce. We study whether
+a dual-pooling channel attention module---which aggregates average- and max-pooled channel
+statistics through two independent MLPs---provides a measurable advantage under data
+scarcity. Inserting the module after the stages of a ResNet-18 backbone, we evaluate it on
+the NEU surface defect database under per-class training budgets of 20, 50, 100, and 229
+images. At 20 images per class the proposed module outperforms SE by 1.85 percentage points
+on average across three seeds and is comparable to or better than CBAM; at 50 images per
+class the advantage persists; as the budget approaches the full training set all methods
+converge to roughly 99.4\% accuracy. On CIFAR-10 with abundant data the module performs
+comparably to the baselines, confirming that its benefit is specific to scarce-data
+settings. These results suggest that max-pooled statistics carry complementary signal when
+average statistics are unreliable, and that attention mechanisms should be evaluated under
+data-scarce conditions.
+\end{abstract}
+
+\begin{keyword}
+channel attention \sep few-shot learning \sep industrial defect classification \sep
+NEU surface defect database \sep data scarcity
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+% TODO: CARS moves - industrial inspection need, attention mechanisms, data scarcity gap,
+% contributions (to be drafted after literature research; do not invent citations).
+
+\section{Related Work}
+\label{sec:related}
+
+% TODO: three storylines - lightweight networks and channel attention (SE/CBAM),
+% industrial surface defect classification (NEU), few-shot / data-scarce image classification.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Stage-level attention insertion}
+\label{sec:insertion}
+
+We insert an attention module after the outputs of stages 2--4 of a ResNet-18 backbone,
+with channel widths 128, 256, and 512 respectively. The attention module rescales channel
+responses before they enter the following stage; no other change is made to the backbone.
+
+\subsection{Dual-pooling channel attention}
+\label{sec:dualpool}
+
+Given an intermediate feature map $X \in \mathbb{R}^{C\times H\times W}$, the module computes
+two channel descriptors by global average and max pooling:
+\begin{equation}
+  z_{\mathrm{avg}} = \frac{1}{HW}\sum_{h,w} X_{:,h,w}, \qquad
+  z_{\mathrm{max}} = \max_{h,w} X_{:,h,w},
+\end{equation}
+where pooling is applied independently per channel. Each descriptor is passed through its
+own MLP $f(\cdot)$ with a common reduction ratio $r=16$:
+\begin{equation}
+  w = \sigma\big(f_{\mathrm{avg}}(z_{\mathrm{avg}}) + f_{\mathrm{max}}(z_{\mathrm{max}})\big),
+\end{equation}
+with $\sigma$ the sigmoid function, and the output is $X \cdot w$.
+Unlike CBAM, which shares one MLP between the two descriptors, the two branches here are
+independent; unlike SE, which uses only the average-pooled descriptor, the max-pooled branch
+is retained. We hypothesize that under data scarcity the average-pooled statistics become
+noisy, while max-pooled statistics preserve the salient defect responses and provide a
+complementary training signal.
+
+\subsection{Complexity}
+\label{sec:complexity}
+
+Relative to the ResNet-18 baseline, the proposed module adds 87,920 parameters (0.79\%)
+and increases FLOPs by less than 0.01\%. Compared with SE it adds 43,960 parameters
+(0.39\%); compared with CBAM it is lighter because no spatial branch is used.
+
+\section{Experiments}
+\label{sec:exp}
+
+% TODO: tables from docs/results.md (few-shot curve, CIFAR-10 control, NEU saturation,
+% complexity); protocol; analysis.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+% TODO.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+% TODO.
+
+\section*{Data availability}
+Code and data organization scripts are publicly available; the NEU database is a public
+benchmark and CIFAR-10 is available from torchvision.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}
