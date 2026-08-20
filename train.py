@@ -29,6 +29,8 @@ def parse_args():
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--out-dir", default="runs/default")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--train-per-class", type=int, default=None,
+                   help="NEU 每类训练样本上限（小样本实验，仅 neu 生效）")
     p.add_argument("--smoke", action="store_true", help="只跑 8 个 batch、1 个 epoch，用于验证链路")
     p.add_argument("--resume", action="store_true", help="从 runs/<out-dir>/last.pt 断点继续训练")
     return p.parse_args()
@@ -134,7 +136,7 @@ def main():
 
     train_loader, val_loader, num_classes = get_loaders(
         args.dataset, args.data_dir, args.img_size, args.batch_size,
-        workers=args.workers, seed=args.seed,
+        workers=args.workers, seed=args.seed, train_per_class=args.train_per_class,
     )
     if args.smoke:
         train_loader = itertools.islice(train_loader, 8)

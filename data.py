@@ -46,7 +46,25 @@ class _ApplyTransform(Dataset):
         return self.transform(img), label
 
 
-def get_loaders(dataset, data_dir, img_size, batch_size, workers=2, val_split=0.2, seed=0):
+def _subsample_per_class(full_ds, train_idxs, num_classes, per_class, seed):
+    """小样本实验：训练池按类别等量抽取，验证集不受影响。"""
+    pools = {c: [] for c in range(num_classes)}
+    for idx in train_idxs:
+        pools[full_ds.samples[idx][1]].append(idx)
+    avail = min(len(v) for v in pools.values())
+    if per_class > avail:
+        raise ValueError(
+            f"--train-per-class {per_class} 超过每类可用训练样本数 {avail}"
+        )
+    chosen = []
+    g = torch.Generator().manual_seed(seed)
+    for c in range(num_classes):
+        order = torch.randperm(len(pools[c]), generator=g).tolist()
+        chosen.extend(pools[c][i] for i in order[:per_class])
+    return chosen
+
+
+def get_loaders(dataset, data_dir, img_size, batch_size, workers=2, val_split=0.2, seed=0, train_per_class=None):
     """返回 (train_loader, val_loader, num_classes)。"""
     train_tf = _train_transform(img_size)
     val_tf = _val_transform(img_size)
@@ -66,8 +84,12 @@ def get_loaders(dataset, data_dir, img_size, batch_size, workers=2, val_split=0.
         n_val = int(len(full_ds) * val_split)
         generator = torch.Generator().manual_seed(seed)
         perm = torch.randperm(len(full_ds), generator=generator).tolist()
-        train_idxs = perm[n_val:]
         val_idxs = perm[:n_val]
+        train_idxs = perm[n_val:]
+        if train_per_class is not None:
+            train_idxs = _subsample_per_class(
+                full_ds, train_idxs, num_classes, train_per_class, seed
+            )
         train_ds = _ApplyTransform(Subset(full_ds, train_idxs), train_tf)
         val_ds = _ApplyTransform(Subset(full_ds, val_idxs), val_tf)
     else:
