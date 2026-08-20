@@ -53,6 +53,7 @@ def _ckpt_config(args):
         "attention": args.attention,
         "img_size": args.img_size,
         "seed": args.seed,
+        "train_per_class": args.train_per_class,
     }
 
 
@@ -180,6 +181,7 @@ def main():
         "backbone": args.backbone,
         "attention": args.attention,
         "seed": args.seed,
+        "train_per_class": args.train_per_class,
         "best_val_acc": round(float(best_acc), 4),
         "params": params,
         "flops": flops,
