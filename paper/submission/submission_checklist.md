@@ -27,6 +27,8 @@ Target: Pattern Recognition Letters (Elsevier), regular paper.
 
 ## On the submission portal (Editorial Manager)
 
+- [ ] Portal URL: https://www.editorialmanager.com/PRLETTERS/ (do not use /patrec/ — that slug is gone and redirects to the vendor homepage)
+
 - [ ] Choose article type: Research Paper
 - [ ] Upload Highlights as a separate file (not in manuscript)
 - [ ] Upload Cover Letter
