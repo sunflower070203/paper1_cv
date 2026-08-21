@@ -11,7 +11,7 @@ Target: Pattern Recognition Letters (Elsevier), regular paper.
 - [x] Funding statement (in manuscript)
 - [x] Declaration of competing interest (in manuscript)
 - [x] Use of AI tools statement (in manuscript)
-- [x] Highlights: `paper/submission/highlights.txt` (5 bullets, each ≤85 chars)
+- [x] Highlights: `paper/submission/Highlights.txt` (5 bullets, each ≤85 chars; filename contains "Highlights" as PRL requires)
 - [ ] Cover letter: `paper/submission/cover_letter.md` (review once, paste into Editorial Manager)
 
 ## Author / institution items
