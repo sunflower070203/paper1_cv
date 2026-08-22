@@ -35,8 +35,8 @@ Status: Round 1 sent back by technical check (PRLETTERS-D-26-01990) — fixing a
 - [ ] Choose article type: Research Paper
 - [ ] Upload Highlights as a separate file (not in manuscript)
 - [ ] Upload Cover Letter as PDF (markdown file will render as raw text)
-- [ ] Upload signed Authorship & Formats form under "Confirmation of Authorship" item type
-- [ ] Upload Response to Technical Check Results under its own item type (required, else submission cannot proceed)
+- [ ] Upload signed Authorship & Formats form under "Cover letter" item type (the type "Confirmation of Authorship" does NOT exist in the Incomplete-Submission flow — verified; the office's email itself instructs "Cover Letter")
+- [ ] Upload Response to Technical Check Results as "Supplementary material" with Description: "Response to Technical Check Results (PRLETTERS-D-26-01990)" (its own item type does NOT exist in this flow — verified)
 - [ ] Upload manuscript (PDF from Overleaf)
 - [ ] Complete metadata: title, abstract, keywords (channel attention / few-shot learning / industrial defect classification / NEU surface defect database / data scarcity)
 - [ ] Confirm no funding, no competing interests
