@@ -2,7 +2,7 @@
 
 Dear Editors,
 
-I am submitting the manuscript "Dual-Pooling Channel Attention for Data-Scarce Industrial Surface Defect Classification" for consideration as a regular paper in *Pattern Recognition Letters*.
+I am resubmitting the manuscript "Dual-Pooling Channel Attention for Data-Scarce Industrial Surface Defect Classification" (Ref. PRLETTERS-D-26-01990) for consideration as a regular paper in *Pattern Recognition Letters*. The manuscript has been revised to address the technical check comments; a point-by-point response is uploaded separately.
 
 The paper studies a practical question that the attention literature has largely left unexamined: how do channel attention modules such as SE and CBAM behave when only tens of labeled images per class are available? I propose a dual-pooling channel attention module (DCA) that aggregates average- and max-pooled channel statistics through two independent MLPs, and evaluate it on the NEU surface defect database under per-class training budgets of 20, 50, 100, and 229 images. The main finding is that the module outperforms SE by 1.85 percentage points on average at 20 images per class (winning on all three seeds), remains competitive with CBAM, and that this advantage narrows monotonically as the data budget grows, disappearing on fully supervised CIFAR-10. The result is a clear, evidence-driven takeaway: attention design should be evaluated under data scarcity, not only on data-abundant benchmarks.
 

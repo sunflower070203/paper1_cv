@@ -1,6 +1,7 @@
 # PRL Submission Checklist (dca-defect-classification)
 
 Target: Pattern Recognition Letters (Elsevier), regular paper.
+Status: Round 1 sent back by technical check (PRLETTERS-D-26-01990) — fixing and resubmitting.
 
 ## Manuscript package
 
@@ -12,13 +13,15 @@ Target: Pattern Recognition Letters (Elsevier), regular paper.
 - [x] Declaration of competing interest (in manuscript)
 - [x] Use of AI tools statement (in manuscript)
 - [x] Highlights: `paper/submission/Highlights.txt` (5 bullets, each ≤85 chars; filename contains "Highlights" as PRL requires)
-- [ ] Cover letter: `paper/submission/cover_letter.md` (review once, paste into Editorial Manager)
+- [x] Cover letter PDF: `paper/submission/cover_letter.pdf` (Markdown does NOT render in EM — use PDF)
+- [x] Response to Technical Check Results: `paper/submission/Response_to_Technical_Check_Results.pdf`
+- [ ] Authorship & Formats form: `paper/submission/patrec-authorship-and-formatting_filled.pdf` — SIGN by hand (print → sign → scan) and upload under item type "Confirmation of Authorship"
 
 ## Author / institution items
 
 - [ ] Author: Hao Sun (Chien-Shiung Wu College, Southeast University)
 - [ ] Corresponding email: 213254234@seu.edu.cn
-- [ ] Authorship Confirmation Form — single author; must be completed and signed (Elsevier will request it; sign and return promptly)
+- [x] Authorship form downloaded from Guide for Authors (`promis_misc/patrec-authorship-and-formatting.pdf`); pre-filled, awaiting hand signature
 
 ## Optional but recommended
 
@@ -31,8 +34,11 @@ Target: Pattern Recognition Letters (Elsevier), regular paper.
 
 - [ ] Choose article type: Research Paper
 - [ ] Upload Highlights as a separate file (not in manuscript)
-- [ ] Upload Cover Letter
+- [ ] Upload Cover Letter as PDF (markdown file will render as raw text)
+- [ ] Upload signed Authorship & Formats form under "Confirmation of Authorship" item type
+- [ ] Upload Response to Technical Check Results under its own item type (required, else submission cannot proceed)
 - [ ] Upload manuscript (PDF from Overleaf)
 - [ ] Complete metadata: title, abstract, keywords (channel attention / few-shot learning / industrial defect classification / NEU surface defect database / data scarcity)
 - [ ] Confirm no funding, no competing interests
 - [ ] Tick the AI-disclosure checkbox honestly: AI used for language/formatting assistance only; experiments and analysis are the author's own
+- [ ] Complete ALL wizard steps including Build PDF → preview (cover letter renders, manuscript double-column, 7 pages) → Approve
