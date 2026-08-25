@@ -1,7 +1,7 @@
 # PRL Submission Checklist (dca-defect-classification)
 
 Target: Pattern Recognition Letters (Elsevier), regular paper.
-Status: Round 2 sent back by technical check (PRLETTERS-D-26-01990) — fixing comments: (1) form must be single-page only; (2) manuscript must use the PRL template (elsarticle + prletters.sty). Template conversion done in Overleaf; final 0-error compile + download pending network restore.
+Status: Round 2 resubmission COMPLETE and APPROVED on 2026-08-25 (PRLETTERS-D-26-01990). Editorial Manager shows the manuscript under "Submissions Being Processed". The two round-2 technical check comments were addressed: (1) single-page Authorship Confirmation attachment; (2) official double-column PRL template (elsarticle + prletters.sty), 5 pages.
 
 ## Manuscript package
 
@@ -33,15 +33,21 @@ Status: Round 2 sent back by technical check (PRLETTERS-D-26-01990) — fixing c
 
 ## On the submission portal (Editorial Manager)
 
-- [ ] Portal URL: https://www.editorialmanager.com/PRLETTERS/ (do not use /patrec/ — that slug is gone and redirects to the vendor homepage)
+- [x] Portal URL: https://www.editorialmanager.com/PRLETTERS/ (do not use /patrec/ — that slug is gone and redirects to the vendor homepage)
 
-- [ ] Choose article type: Research Paper
-- [ ] Upload Highlights as a separate file (not in manuscript)
-- [ ] Upload Cover Letter as PDF (markdown file will render as raw text)
-- [ ] Upload signed Authorship & Formats form under "Cover letter" item type (the type "Confirmation of Authorship" does NOT exist in the Incomplete-Submission flow — verified; the office's email itself instructs "Cover Letter")
-- [ ] Upload Response to Technical Check Results as "Supplementary material" with Description: "Response to Technical Check Results (PRLETTERS-D-26-01990)" (its own item type does NOT exist in this flow — verified)
-- [ ] Upload manuscript (PDF from Overleaf)
-- [ ] Complete metadata: title, abstract, keywords (channel attention / few-shot learning / industrial defect classification / NEU surface defect database / data scarcity)
-- [ ] Confirm no funding, no competing interests
-- [ ] Tick the AI-disclosure checkbox honestly: AI used for language/formatting assistance only; experiments and analysis are the author's own
-- [ ] Complete ALL wizard steps including Build PDF → preview (cover letter renders, manuscript double-column, 7 pages) → Approve
+- [x] Choose article type: Regular Article
+- [x] Upload Highlights as a separate file (not in manuscript)
+- [x] Upload Cover Letter as PDF (markdown file will render as raw text)
+- [x] Upload signed Authorship Confirmation (single page) under "Cover letter" item type (the type "Confirmation of Authorship" does NOT exist in the revision flow — verified; round-1 mapping retained)
+- [x] Upload Response to Technical Check Results as "Supplementary material" with Description: "Response to Technical Check Results (PRLETTERS-D-26-01990)" (its own item type does NOT exist in this flow — verified)
+- [x] Upload manuscript (PDF from Overleaf) + LaTeX source zip under "LaTeX source files" (revision-stage editable source)
+- [x] Complete metadata: title, abstract, keywords (5, semicolon-separated per field instruction), classifications (3: 4.001 / 5.002 / 5.003)
+- [x] Additional Information: SSRN preprint = YES (retained from round 1); data availability = Other with ≤200-char explanation (public NEU data + GitHub code link)
+- [x] Confirm no funding, no competing interests (subscription publishing option, no OA charge)
+- [x] Complete ALL wizard steps: Build PDF for Approval → review 12-page built PDF (cover letter, single-page authorship form, 5-page double-column manuscript, response, LaTeX source, highlights, declaration) → approve
+
+## Round-2 submission notes (2026-08-25)
+
+- Built submission PDF verified: 12 pages — EM cover page, cover letter (renders correctly), single-page Authorship Confirmation, manuscript_PRL_v2.pdf (5 pages, 210x280 mm, PRL header), Response (Supplementary material), dca_prl_latex.zip (LaTeX source), Highlights (5 bullets), Declaration of competing interests.
+- Fixes made during the EM wizard (beyond the two official comments): cover letter and Response re-dated to 25 Aug 2026 and rewritten for round 2; keywords changed from comma- to semicolon-separated (field instruction); data availability statement changed to "Other" with a 199-char explanation (the original "on request" choice was less accurate and the first draft explanation exceeded the 200-char limit).
+- Final status: Submissions Being Processed (1) — no longer "Sent Back to Author".
