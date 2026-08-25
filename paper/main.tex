@@ -227,7 +227,7 @@ defect classes (crazing, inclusion, patches, pitted surface, rolled-in scale, sc
 with 300 images of $200\times200$ pixels each, and on CIFAR-10 as a data-abundant control.
 All inputs are resized to $224\times224$; CIFAR-10 images are upsampled from $32\times32$.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \IfFileExists{fig2_neu_samples.pdf}{%
   \includegraphics[width=0.76\textwidth]{fig2_neu_samples.pdf}%
@@ -239,7 +239,7 @@ All inputs are resized to $224\times224$; CIFAR-10 images are upsampled from $32
 original, unmodified samples per defect class (rows are images 1 and 150 of each class).
 The complete figure-generation script and data source are released with the code.}
 \label{fig:samples}
-\end{figure}
+\end{figure*}
 
 \paragraph{Models and training.}
 ResNet-18 \cite{he2016resnet} from torchvision, randomly initialized without pretraining,
@@ -312,7 +312,8 @@ DCA (ref.)         & 93.33$\pm$0.97 & \textbf{97.69}$\pm$1.40\\
 $224\times224$ with the NEU 6-class head.}
 \label{tab:control}
 \begin{threeparttable}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
 \toprule
 Attention & CIFAR-10 (\%) & NEU full (\%) & Params (M) & FLOPs (G)\\
