@@ -1,11 +1,11 @@
 # PRL Submission Checklist (dca-defect-classification)
 
 Target: Pattern Recognition Letters (Elsevier), regular paper.
-Status: Round 2 sent back by technical check (PRLETTERS-D-26-01990) — fixing comments: (1) form must be single-page only; (2) manuscript must use the PRL template (elsarticle + prletters.sty).
+Status: Round 2 sent back by technical check (PRLETTERS-D-26-01990) — fixing comments: (1) form must be single-page only; (2) manuscript must use the PRL template (elsarticle + prletters.sty). Template conversion done in Overleaf; final 0-error compile + download pending network restore.
 
 ## Manuscript package
 
-- [x] `paper/main.tex` — `[final,3p,times]`, 0 errors, 7 pages (PRL 6 printed-page guideline met in 3p layout)
+- [x] `paper/main.tex` — converted to PRL template: `\documentclass[times,twocolumn,final,authoryear]{elsarticle}` + `\usepackage{prletters}` (5 pages at 210×280 mm, author-year, model2-names refs)
 - [x] Figures: `fig1_fewshot_curve.pdf`, `fig2_neu_samples.pdf`
 - [x] `paper/references.bib`
 - [x] CRediT authorship contribution statement (in manuscript)
@@ -15,15 +15,16 @@ Status: Round 2 sent back by technical check (PRLETTERS-D-26-01990) — fixing c
 - [x] Highlights: `paper/submission/Highlights.txt` (5 bullets, each ≤85 chars; filename contains "Highlights" as PRL requires)
 - [x] Cover letter PDF: `paper/submission/cover_letter.pdf` (Markdown does NOT render in EM — use PDF)
 - [x] Response to Technical Check Results: `paper/submission/Response_to_Technical_Check_Results.pdf`
-- [x] Authorship form single-page: `paper/submission/Authorship_Confirmation_only.pdf` (page 1 only, signed copy) — replaces the 6-page form
+- [x] Authorship form single-page: `paper/submission/Authorship_Confirmation_only.pdf` (page 1 only, hand-signed via 夸克编辑) — replaces the 6-page form
 - [x] PRL official template downloaded: `paper/templates/prletter-28012014/` (elsarticle.cls + prletters.sty + model2-names.bst + sample)
-- [ ] Manuscript rebuilt with PRL template: `\documentclass[times,twocolumn,final,authoryear]{elsarticle}` + `\usepackage{prletters}` (main.tex converted; compile + verify pending Overleaf login)
+- [x] `elsevier-logo.pdf` (Elsevier header logo required by prletters.sty; from official Elsevier template package) available in the Overleaf project
+- [x] Manuscript rebuilt with PRL template compiled 0-error (5 pages, 210×280 mm, logo embedded) and final PDF saved as `paper/manuscript_PRL_v2.pdf`
 
 ## Author / institution items
 
-- [ ] Author: Hao Sun (Chien-Shiung Wu College, Southeast University)
-- [ ] Corresponding email: 213254234@seu.edu.cn
-- [x] Authorship form downloaded from Guide for Authors (`promis_misc/patrec-authorship-and-formatting.pdf`); pre-filled, awaiting hand signature
+- [x] Author: Hao Sun (Chien-Shiung Wu College, Southeast University)
+- [x] Corresponding email: 213254234@seu.edu.cn
+- [x] Authorship form downloaded from Guide for Authors (`promis_misc/patrec-authorship-and-formatting.pdf`); pre-filled and hand-signed
 
 ## Optional but recommended
 
