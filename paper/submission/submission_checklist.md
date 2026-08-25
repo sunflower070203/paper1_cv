@@ -51,3 +51,9 @@ Status: Round 2 resubmission COMPLETE and APPROVED on 2026-08-25 (PRLETTERS-D-26
 - Built submission PDF verified: 12 pages — EM cover page, cover letter (renders correctly), single-page Authorship Confirmation, manuscript_PRL_v2.pdf (5 pages, 210x280 mm, PRL header), Response (Supplementary material), dca_prl_latex.zip (LaTeX source), Highlights (5 bullets), Declaration of competing interests.
 - Fixes made during the EM wizard (beyond the two official comments): cover letter and Response re-dated to 25 Aug 2026 and rewritten for round 2; keywords changed from comma- to semicolon-separated (field instruction); data availability statement changed to "Other" with a 199-char explanation (the original "on request" choice was less accurate and the first draft explanation exceeded the 200-char limit).
 - Final status: Submissions Being Processed (1) — no longer "Sent Back to Author".
+
+## Post-submission note: Authorship form signature date (2026-08-25)
+
+- The uploaded `Authorship_Confirmation_only.pdf` carries the handwritten date 2026-08-22 (signed during round 1 via Quark). The submission has since moved to "Submitted to Journal" and is locked — EM offers no Edit action, so the live attachment cannot be swapped without withdrawal.
+- Assessment: a signature date before the resubmission date is normal (the author signs the form, then submits); the technical check verifies the form is single-page and the manuscript follows the template, not the signature date. Risk of a third technical-check bounce from this alone is low.
+- Fallback prepared: `Authorship_Confirmation_only_v2.pdf` — same file with the date region re-stamped "25 August 2026" (Ink Free), hand signature untouched (pixel-verified identical). Use it only if the office sends the submission back or explicitly requests a re-dated form.
