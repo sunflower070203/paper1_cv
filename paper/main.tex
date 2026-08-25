@@ -1,4 +1,6 @@
-\documentclass[final,3p,times]{elsarticle}
+\documentclass[times,twocolumn,final,authoryear]{elsarticle}
+
+\usepackage{prletters}
 
 \usepackage{graphicx}
 \usepackage{amsmath}
@@ -17,17 +19,16 @@
 \journal{Pattern Recognition Letters}
 
 \begin{document}
-\pagestyle{plain}
+\thispagestyle{empty}
 
 \begin{frontmatter}
 
 \title{Dual-Pooling Channel Attention for Data-Scarce Industrial Surface Defect Classification}
 
-\author[seu]{Hao Sun\corref{cor1}}
+\author[seu]{Hao \snm{Sun}\corref{cor1}}
 \cortext[cor1]{Corresponding author}
 \ead{213254234@seu.edu.cn}
-\affiliation[seu]{organization={Chien-Shiung Wu College, Southeast University},
-  city={Nanjing}, country={China}}
+\address[seu]{Chien-Shiung Wu College, Southeast University, Nanjing, China}
 
 \begin{abstract}
 Channel attention modules such as SENet and CBAM improve image classification accuracy,
@@ -48,7 +49,7 @@ evaluated under data-scarce conditions.
 \end{abstract}
 
 \begin{keyword}
-channel attention \sep few-shot learning \sep industrial defect classification \sep
+\KWD channel attention \sep few-shot learning \sep industrial defect classification \sep
 NEU surface defect database \sep data scarcity
 \end{keyword}
 
@@ -508,7 +509,7 @@ figure layout. The experiments, data analysis, and conclusions are the authors' 
 After using these tools, the authors reviewed and edited the content as needed and take
 full responsibility for the content of the publication.
 
-\bibliographystyle{elsarticle-num}
+\bibliographystyle{model2-names}
 \bibliography{references}
 
 \end{document}

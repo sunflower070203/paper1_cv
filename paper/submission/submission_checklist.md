@@ -1,7 +1,7 @@
 # PRL Submission Checklist (dca-defect-classification)
 
 Target: Pattern Recognition Letters (Elsevier), regular paper.
-Status: Round 1 sent back by technical check (PRLETTERS-D-26-01990) — fixing and resubmitting.
+Status: Round 2 sent back by technical check (PRLETTERS-D-26-01990) — fixing comments: (1) form must be single-page only; (2) manuscript must use the PRL template (elsarticle + prletters.sty).
 
 ## Manuscript package
 
@@ -15,7 +15,9 @@ Status: Round 1 sent back by technical check (PRLETTERS-D-26-01990) — fixing a
 - [x] Highlights: `paper/submission/Highlights.txt` (5 bullets, each ≤85 chars; filename contains "Highlights" as PRL requires)
 - [x] Cover letter PDF: `paper/submission/cover_letter.pdf` (Markdown does NOT render in EM — use PDF)
 - [x] Response to Technical Check Results: `paper/submission/Response_to_Technical_Check_Results.pdf`
-- [ ] Authorship & Formats form: `paper/submission/patrec-authorship-and-formatting_filled.pdf` — SIGN by hand (print → sign → scan) and upload under item type "Confirmation of Authorship"
+- [x] Authorship form single-page: `paper/submission/Authorship_Confirmation_only.pdf` (page 1 only, signed copy) — replaces the 6-page form
+- [x] PRL official template downloaded: `paper/templates/prletter-28012014/` (elsarticle.cls + prletters.sty + model2-names.bst + sample)
+- [ ] Manuscript rebuilt with PRL template: `\documentclass[times,twocolumn,final,authoryear]{elsarticle}` + `\usepackage{prletters}` (main.tex converted; compile + verify pending Overleaf login)
 
 ## Author / institution items
 
